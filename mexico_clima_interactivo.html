@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>México en Crisis Climática · Sistema Visual Interactivo</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --verde:    #1D9E75;
+    --verde-d:  #0F6B4F;
+    --verde-p:  #C8EDE1;
+    --rojo:     #C84B28;
+    --rojo-l:   #FAE8E2;
+    --amber:    #D4860A;
+    --amber-l:  #FDF0D5;
+    --azul:     #1A5FAB;
+    --azul-l:   #D6E4F7;
+    --carbon:   #0D1F1A;
+    --carbon2:  #122018;
+    --gris-d:   #1E3028;
+    --gris-m:   #4A7060;
+    --gris-l:   #8AABA0;
+    --gris-r:   #1A3028;
+    --texto:    #E8F0EC;
+    --texto-s:  #8AABA0;
+    --fondo:    #091610;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--fondo);
+    color: var(--texto);
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── NAV ─────────────────────────────────────────────────────── */
+  nav {
+    display: flex;
+    align-items: center;
+    padding: 0 28px;
+    height: 52px;
+    background: var(--carbon);
+    border-bottom: 1px solid var(--gris-r);
+    flex-shrink: 0;
+    gap: 0;
+    position: relative;
+    z-index: 100;
+  }
+  .nav-brand {
+    font-family: 'DM Serif Display', serif;
+    font-size: 15px;
+    color: var(--verde);
+    margin-right: 40px;
+    white-space: nowrap;
+    letter-spacing: 0.3px;
+  }
+  .nav-brand span { color: var(--texto); }
+  .nav-tabs {
+    display: flex;
+    gap: 2px;
+    flex: 1;
+  }
+  .nav-tab {
+    padding: 6px 18px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--gris-l);
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all .18s;
+    letter-spacing: 0.3px;
+    border: none;
+    background: none;
+    position: relative;
+  }
+  .nav-tab:hover { color: var(--texto); background: var(--gris-d); }
+  .nav-tab.active {
+    color: var(--verde);
+    background: rgba(29,158,117,.12);
+  }
+  .nav-tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; left: 10px; right: 10px;
+    height: 2px;
+    background: var(--verde);
+    border-radius: 1px;
+  }
+  .nav-right {
+    font-size: 11px;
+    color: var(--gris-m);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ── SCREENS ─────────────────────────────────────────────────── */
+  .screen {
+    display: none;
+    flex: 1;
+    overflow: hidden;
+  }
+  .screen.active { display: flex; }
+
+  /* ══════════════════════════════════════════════════════════════ */
+  /* SCREEN 1 — PANORAMA                                           */
+  /* ══════════════════════════════════════════════════════════════ */
+  #s-panorama {
+    flex-direction: column;
+    padding: 24px 28px 16px;
+    gap: 16px;
+  }
+  .pano-header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .pano-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: var(--texto);
+    line-height: 1;
+  }
+  .pano-title em { color: var(--verde); font-style: italic; }
+  .pano-sub {
+    font-size: 12px;
+    color: var(--gris-l);
+  }
+
+  .metrics-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .metric-card {
+    background: var(--carbon2);
+    border-radius: 8px;
+    padding: 16px 18px;
+    border: 1px solid var(--gris-r);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color .2s, transform .15s;
+  }
+  .metric-card:hover { border-color: var(--verde); transform: translateY(-1px); }
+  .metric-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .metric-card.red::before { background: var(--rojo); }
+  .metric-card.amber::before { background: var(--amber); }
+  .metric-card.green::before { background: var(--verde); }
+  .metric-label {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .metric-card.red .metric-label { color: var(--rojo); }
+  .metric-card.amber .metric-label { color: var(--amber); }
+  .metric-card.green .metric-label { color: var(--verde); }
+  .metric-val {
+    font-family: 'DM Serif Display', serif;
+    font-size: 36px;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .metric-card.red .metric-val { color: var(--rojo); }
+  .metric-card.amber .metric-val { color: var(--amber); }
+  .metric-card.green .metric-val { color: var(--verde); }
+  .metric-desc { font-size: 10px; color: var(--gris-l); line-height: 1.4; }
+
+  /* Main chart area */
+  .charts-row {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 14px;
+    flex: 1;
+    min-height: 0;
+  }
+  .chart-box {
+    background: var(--carbon2);
+    border-radius: 8px;
+    border: 1px solid var(--gris-r);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .chart-title {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--verde);
+    margin-bottom: 4px;
+  }
+  .chart-source {
+    font-size: 9px;
+    color: var(--gris-m);
+    margin-bottom: 12px;
+  }
+  .chart-area { flex: 1; min-height: 0; }
+
+  /* ── DROUGHT BARS ────────────────────────────────────────────── */
+  .drought-section { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .drought-bar-group { display: flex; flex-direction: column; gap: 6px; }
+  .drought-bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+  }
+  .drought-bar-label .yr { color: var(--gris-l); }
+  .drought-bar-label .pct { font-weight: 600; }
+  .drought-track {
+    height: 22px;
+    background: rgba(255,255,255,.04);
+    border-radius: 11px;
+    overflow: hidden;
+    position: relative;
+  }
+  .drought-fill {
+    height: 100%;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    padding-left: 10px;
+    font-size: 10px;
+    font-weight: 600;
+    color: white;
+    transition: width 1s cubic-bezier(.16,1,.3,1);
+  }
+
+  /* ══════════════════════════════════════════════════════════════ */
+  /* SCREEN 2 — MAP                                                */
+  /* ══════════════════════════════════════════════════════════════ */
+  #s-mapa {
+    flex-direction: row;
+    gap: 0;
+  }
+  .map-sidebar {
+    width: 280px;
+    flex-shrink: 0;
+    background: var(--carbon);
+    border-right: 1px solid var(--gris-r);
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    gap: 16px;
+    overflow-y: auto;
+  }
+  .sidebar-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: var(--texto);
+    line-height: 1.2;
+  }
+  .sidebar-title em { color: var(--verde); font-style: italic; }
+  .filter-group { display: flex; flex-direction: column; gap: 6px; }
+  .filter-label {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--gris-m);
+  }
+  .filter-btn-group { display: flex; flex-wrap: wrap; gap: 4px; }
+  .filter-btn {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--gris-r);
+    background: none;
+    color: var(--gris-l);
+    transition: all .15s;
+  }
+  .filter-btn:hover { color: var(--texto); border-color: var(--gris-m); }
+  .filter-btn.active { background: var(--verde); color: white; border-color: var(--verde); }
+  .filter-btn.active-red { background: var(--rojo); color: white; border-color: var(--rojo); }
+  .filter-btn.active-amber { background: var(--amber); color: white; border-color: var(--amber); }
+
+  /* Legend */
+  .legend { display: flex; flex-direction: column; gap: 6px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--gris-l); }
+  .legend-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+
+  /* State info panel */
+  .state-panel {
+    background: var(--gris-d);
+    border-radius: 8px;
+    padding: 14px;
+    display: none;
+  }
+  .state-panel.visible { display: block; }
+  .state-name { font-family: 'DM Serif Display', serif; font-size: 16px; color: var(--texto); margin-bottom: 10px; }
+  .state-stat { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 5px; }
+  .state-stat .sk { color: var(--gris-l); }
+  .state-stat .sv { font-weight: 600; }
+
+  /* Map area */
+  .map-main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    position: relative;
+    background: radial-gradient(ellipse at center, #122018 0%, var(--fondo) 70%);
+  }
+  .map-svg { width: 100%; max-width: 700px; height: 100%; max-height: 520px; }
+
+  .state-path {
+    cursor: pointer;
+    transition: opacity .15s, filter .15s;
+    stroke: #0D1F1A;
+    stroke-width: 1.5;
+  }
+  .state-path:hover { opacity: 0.8; filter: brightness(1.3); }
+  .state-path.critico { fill: #C84B28; }
+  .state-path.alto    { fill: #D4860A; }
+  .state-path.medio   { fill: #1D9E75; }
+  .state-path.bajo    { fill: #0F6B4F; }
+  .state-path.dimmed  { opacity: 0.15; }
+
+  .map-tooltip {
+    position: absolute;
+    background: var(--carbon);
+    border: 1px solid var(--verde);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 12px;
+    pointer-events: none;
+    display: none;
+    min-width: 160px;
+    z-index: 50;
+  }
+  .map-tooltip .tt-name { font-weight: 600; margin-bottom: 4px; color: var(--texto); }
+  .map-tooltip .tt-stat { color: var(--gris-l); font-size: 11px; margin-bottom: 2px; }
+  .map-tooltip .tt-idx { font-size: 14px; font-weight: 700; margin-top: 4px; }
+
+  /* ══════════════════════════════════════════════════════════════ */
+  /* SCREEN 3 — IMPACTS                                            */
+  /* ══════════════════════════════════════════════════════════════ */
+  #s-impactos {
+    flex-direction: column;
+    padding: 24px 28px 16px;
+    gap: 16px;
+  }
+  .impact-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .impact-card {
+    background: var(--carbon2);
+    border-radius: 8px;
+    border: 1px solid var(--gris-r);
+    padding: 20px;
+    cursor: pointer;
+    transition: all .2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .impact-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    opacity: 0;
+    transition: opacity .2s;
+  }
+  .impact-card:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,0,0,.4); }
+  .impact-card.active { border-color: currentColor; }
+  .impact-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .impact-name { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+  .impact-number { font-family: 'DM Serif Display', serif; font-size: 32px; line-height: 1; margin-bottom: 4px; }
+  .impact-desc { font-size: 11px; color: var(--gris-l); line-height: 1.4; }
+
+  /* Detail bar chart */
+  .impact-detail {
+    flex: 1;
+    background: var(--carbon2);
+    border-radius: 8px;
+    border: 1px solid var(--gris-r);
+    padding: 20px;
+    display: flex;
+    gap: 24px;
+    min-height: 0;
+  }
+  .detail-chart { flex: 1; }
+  .detail-info { width: 240px; display: flex; flex-direction: column; gap: 12px; }
+  .detail-title { font-family: 'DM Serif Display', serif; font-size: 22px; }
+  .detail-body { font-size: 12px; color: var(--gris-l); line-height: 1.6; }
+
+  /* ══════════════════════════════════════════════════════════════ */
+  /* SCREEN 4 — SIMULATOR                                          */
+  /* ══════════════════════════════════════════════════════════════ */
+  #s-simulador {
+    flex-direction: row;
+    gap: 0;
+  }
+  .sim-controls {
+    width: 320px;
+    flex-shrink: 0;
+    background: var(--carbon);
+    border-right: 1px solid var(--gris-r);
+    padding: 24px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    overflow-y: auto;
+  }
+  .sim-title { font-family: 'DM Serif Display', serif; font-size: 20px; line-height: 1.2; }
+  .sim-desc { font-size: 12px; color: var(--gris-l); line-height: 1.5; }
+  .sim-group { display: flex; flex-direction: column; gap: 8px; }
+  .sim-group-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--verde);
+  }
+  .slider-row { display: flex; flex-direction: column; gap: 5px; }
+  .slider-header { display: flex; justify-content: space-between; font-size: 12px; }
+  .slider-name { color: var(--gris-l); }
+  .slider-val { font-weight: 600; color: var(--texto); }
+  input[type=range] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 4px;
+    background: var(--gris-r);
+    border-radius: 2px;
+    outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--verde);
+    cursor: pointer;
+    border: 2px solid var(--fondo);
+    box-shadow: 0 0 8px rgba(29,158,117,.5);
+  }
+  .sim-outputs {
+    background: var(--gris-d);
+    border-radius: 8px;
+    padding: 16px;
+  }
+  .sim-output-title { font-size: 9px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gris-m); margin-bottom: 12px; }
+  .output-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .output-item { display: flex; flex-direction: column; gap: 2px; }
+  .output-label { font-size: 10px; color: var(--gris-l); }
+  .output-value { font-family: 'DM Serif Display', serif; font-size: 22px; }
+  .output-value.danger { color: var(--rojo); }
+  .output-value.warn { color: var(--amber); }
+  .output-value.ok { color: var(--verde); }
+  .scenario-tag {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+    margin-top: 8px;
+  }
+
+  .sim-chart {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    gap: 16px;
+  }
+
+  /* ══════════════════════════════════════════════════════════════ */
+  /* SCREEN 5 — TIMELINE                                           */
+  /* ══════════════════════════════════════════════════════════════ */
+  #s-cronologia {
+    flex-direction: column;
+    padding: 24px 28px 16px;
+    gap: 16px;
+  }
+  .timeline-header { display: flex; align-items: baseline; gap: 16px; }
+  .tl-title { font-family: 'DM Serif Display', serif; font-size: 24px; }
+  .tl-title em { color: var(--verde); font-style: italic; }
+
+  .timeline-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding-right: 8px;
+  }
+  .timeline-track {
+    display: grid;
+    grid-template-columns: 80px 2px 1fr;
+    gap: 0 20px;
+    position: relative;
+  }
+  .tl-year {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    text-align: right;
+    padding-top: 12px;
+    padding-bottom: 32px;
+  }
+  .tl-line-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .tl-dot {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 14px;
+    position: relative;
+    z-index: 2;
+    cursor: pointer;
+    transition: transform .15s;
+  }
+  .tl-dot:hover { transform: scale(1.3); }
+  .tl-connector {
+    flex: 1;
+    width: 2px;
+    background: var(--gris-r);
+  }
+  .tl-card {
+    background: var(--carbon2);
+    border-radius: 8px;
+    border: 1px solid var(--gris-r);
+    padding: 16px;
+    margin-top: 6px;
+    margin-bottom: 20px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .tl-card:hover { border-color: var(--verde); transform: translateX(4px); }
+  .tl-card-title { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+  .tl-card-body { font-size: 12px; color: var(--gris-l); line-height: 1.5; }
+  .tl-card-stat {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+    margin-top: 8px;
+  }
+
+  /* ── SHARED UTILS ────────────────────────────────────────────── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--gris-r); border-radius: 2px; }
+
+  .animate-in {
+    animation: fadeUp .4s cubic-bezier(.16,1,.3,1) both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .animate-in:nth-child(1) { animation-delay: .05s; }
+  .animate-in:nth-child(2) { animation-delay: .1s; }
+  .animate-in:nth-child(3) { animation-delay: .15s; }
+  .animate-in:nth-child(4) { animation-delay: .2s; }
+  .animate-in:nth-child(5) { animation-delay: .25s; }
+</style>
+</head>
+<body>
+
+<!-- ── NAV ───────────────────────────────────────────────────────── -->
+<nav>
+  <div class="nav-brand"><span>México</span> en Crisis Climática</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showScreen('panorama',this)">Panorama</button>
+    <button class="nav-tab" onclick="showScreen('mapa',this)">Por Estado</button>
+    <button class="nav-tab" onclick="showScreen('impactos',this)">Impactos</button>
+    <button class="nav-tab" onclick="showScreen('simulador',this)">Simulador 2050</button>
+    <button class="nav-tab" onclick="showScreen('cronologia',this)">Cronología</button>
+  </div>
+  <div class="nav-right">2000 – 2024 · CONAGUA · IDMC · CENAPRED</div>
+</nav>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- SCREEN 1: PANORAMA                                            -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="screen active" id="s-panorama">
+  <div class="pano-header">
+    <div class="pano-title">Crisis climática en <em>México</em></div>
+    <div class="pano-sub">Del dato al impacto humano · Visualización de datos 2026</div>
+  </div>
+
+  <div class="metrics-row">
+    <div class="metric-card red animate-in">
+      <div class="metric-label">Temperatura anomalía</div>
+      <div class="metric-val">+1.8°C</div>
+      <div class="metric-desc">Sobre línea base 1961–1990 · acelerado post-2000</div>
+    </div>
+    <div class="metric-card amber animate-in">
+      <div class="metric-label">Municipios en sequía</div>
+      <div class="metric-val">847</div>
+      <div class="metric-desc">40% del territorio nacional · 2024 · CENAPRED</div>
+    </div>
+    <div class="metric-card red animate-in">
+      <div class="metric-label">Desplazados climáticos</div>
+      <div class="metric-val">2.3M</div>
+      <div class="metric-desc">Acumulado 2010–2023 · IDMC</div>
+    </div>
+    <div class="metric-card amber animate-in">
+      <div class="metric-label">Pérdidas agrícolas / año</div>
+      <div class="metric-val">$52B</div>
+      <div class="metric-desc">MXN promedio 2018–2023 · SAGARPA</div>
+    </div>
+  </div>
+
+  <div class="charts-row animate-in">
+    <!-- Main line chart -->
+    <div class="chart-box">
+      <div class="chart-title">Anomalía de temperatura promedio anual</div>
+      <div class="chart-source">Fuente: CONAGUA / Servicio Meteorológico Nacional · respecto a línea base 1961–1990</div>
+      <div class="chart-area">
+        <canvas id="tempCanvas" style="width:100%;height:100%"></canvas>
+      </div>
+    </div>
+
+    <!-- Drought bars -->
+    <div class="chart-box">
+      <div class="chart-title">Territorio bajo sequía severa</div>
+      <div class="chart-source">Fuente: CENAPRED / Monitor de Sequía de México · por década</div>
+      <div class="drought-section">
+        <div class="drought-bar-group">
+          <div class="drought-bar-label">
+            <span class="yr">Décadas 2000–09</span>
+            <span class="pct" style="color:var(--verde)">18%</span>
+          </div>
+          <div class="drought-track">
+            <div class="drought-fill" id="d1" style="width:0;background:linear-gradient(90deg,#1D9E75,#2BB888)">18%</div>
+          </div>
+        </div>
+        <div class="drought-bar-group">
+          <div class="drought-bar-label">
+            <span class="yr">Décadas 2010–19</span>
+            <span class="pct" style="color:var(--amber)">34%</span>
+          </div>
+          <div class="drought-track">
+            <div class="drought-fill" id="d2" style="width:0;background:linear-gradient(90deg,#D4860A,#E8A830)">34%</div>
+          </div>
+        </div>
+        <div class="drought-bar-group">
+          <div class="drought-bar-label">
+            <span class="yr">Décadas 2020–24</span>
+            <span class="pct" style="color:var(--rojo)">52%</span>
+          </div>
+          <div class="drought-track">
+            <div class="drought-fill" id="d3" style="width:0;background:linear-gradient(90deg,#C84B28,#E06030)">52%</div>
+          </div>
+        </div>
+
+        <!-- Multivar chart -->
+        <div style="flex:1;margin-top:12px">
+          <div class="chart-title" style="margin-bottom:4px">Correlación: Sequía · Agro · Migración</div>
+          <div class="chart-source">Índice normalizado 0–100 · 2005–2023</div>
+          <canvas id="multiCanvas" style="width:100%;height:130px;display:block"></canvas>
+          <div style="display:flex;gap:12px;margin-top:6px">
+            <div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--gris-l)">
+              <div style="width:20px;height:2px;background:var(--rojo)"></div>Sequía
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--gris-l)">
+              <div style="width:20px;height:2px;background:var(--amber)"></div>Pérd. agrícola
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--gris-l)">
+              <div style="width:20px;height:2px;background:var(--azul)"></div>Migración
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- SCREEN 2: MAPA                                                -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="screen" id="s-mapa">
+  <div class="map-sidebar">
+    <div class="sidebar-title">Vulnerabilidad<br>climática por <em>estado</em></div>
+    <div style="font-size:11px;color:var(--gris-l);line-height:1.5">
+      Índice compuesto: temperatura + sequía + capacidad hídrica + adaptación
+    </div>
+
+    <div class="filter-group">
+      <div class="filter-label">Filtrar por nivel</div>
+      <div class="filter-btn-group">
+        <button class="filter-btn active" onclick="filterMap('all',this)">Todos</button>
+        <button class="filter-btn" onclick="filterMap('critico',this)" style="--ac:var(--rojo)">Crítico</button>
+        <button class="filter-btn" onclick="filterMap('alto',this)">Alto</button>
+        <button class="filter-btn" onclick="filterMap('medio',this)">Medio</button>
+        <button class="filter-btn" onclick="filterMap('bajo',this)">Bajo</button>
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <div class="filter-label">Leyenda de vulnerabilidad</div>
+      <div class="legend">
+        <div class="legend-item">
+          <div class="legend-dot" style="background:var(--rojo)"></div>
+          <div><strong>Crítico</strong> (80–100) — Riesgo extremo</div>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:var(--amber)"></div>
+          <div><strong>Alto</strong> (60–79) — Riesgo elevado</div>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:var(--verde)"></div>
+          <div><strong>Medio</strong> (40–59) — Riesgo moderado</div>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:var(--verde-d)"></div>
+          <div><strong>Bajo</strong> (0–39) — Menor exposición</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="state-panel" id="statePanel">
+      <div class="state-name" id="stateName">—</div>
+      <div class="state-stat"><span class="sk">Índice vulnerabilidad</span><span class="sv" id="stateIdx">—</span></div>
+      <div class="state-stat"><span class="sk">Nivel de riesgo</span><span class="sv" id="stateLevel">—</span></div>
+      <div class="state-stat"><span class="sk">Déficit hídrico</span><span class="sv" id="stateWater">—</span></div>
+      <div class="state-stat"><span class="sk">Sequía severa</span><span class="sv" id="stateDrought">—</span></div>
+    </div>
+
+    <div style="font-size:10px;color:var(--gris-m);margin-top:auto;line-height:1.5">
+      Haz clic sobre cualquier estado para ver sus datos detallados
+    </div>
+  </div>
+
+  <div class="map-main">
+    <!-- Custom SVG Map of Mexico (simplified, hand-drawn style) -->
+    <svg class="map-svg" viewBox="0 0 800 520" id="mexicoMap">
+      <defs>
+        <filter id="stateShadow" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#000" flood-opacity="0.4"/>
+        </filter>
+      </defs>
+      <!-- Background ocean -->
+      <rect width="800" height="520" fill="#091610" rx="8"/>
+      <!-- Ocean texture dots -->
+      <g opacity="0.06" fill="#1D9E75">
+        <circle cx="50" cy="80" r="1.5"/><circle cx="120" cy="60" r="1"/>
+        <circle cx="30" cy="200" r="1.5"/><circle cx="760" cy="100" r="1"/>
+        <circle cx="740" cy="200" r="1.5"/><circle cx="780" cy="300" r="1"/>
+        <circle cx="50" cy="400" r="1"/><circle cx="100" cy="450" r="1.5"/>
+        <circle cx="700" cy="400" r="1"/><circle cx="650" cy="470" r="1.5"/>
+      </g>
+      <!-- Baja California Peninsula -->
+      <path class="state-path critico" id="st-bc"
+        d="M 60 60 L 90 55 L 105 75 L 118 100 L 122 130 L 118 160 L 110 185 L 100 210 L 88 230 L 75 245 L 65 235 L 60 210 L 58 180 L 55 150 L 52 120 L 55 90 Z"
+        onclick="selectState(this,'Baja California','94','Crítico','−62%','91%')"
+        data-level="critico"/>
+      <!-- Sonora -->
+      <path class="state-path critico" id="st-son"
+        d="M 115 75 L 185 60 L 220 65 L 230 80 L 225 110 L 220 140 L 210 165 L 195 180 L 175 185 L 158 180 L 145 165 L 130 150 L 120 130 L 118 100 Z"
+        onclick="selectState(this,'Sonora','89','Crítico','−45%','78%')"
+        data-level="critico"/>
+      <!-- Chihuahua -->
+      <path class="state-path critico" id="st-chi"
+        d="M 220 65 L 310 55 L 335 70 L 340 95 L 330 120 L 318 145 L 300 160 L 278 168 L 258 165 L 240 155 L 225 140 L 220 110 Z"
+        onclick="selectState(this,'Chihuahua','86','Crítico','−38%','72%')"
+        data-level="critico"/>
+      <!-- Coahuila -->
+      <path class="state-path alto" id="st-coa"
+        d="M 335 70 L 415 65 L 430 80 L 428 105 L 415 125 L 398 138 L 378 145 L 355 148 L 335 142 L 320 128 L 318 110 L 325 88 Z"
+        onclick="selectState(this,'Coahuila','82','Alto','−28%','61%')"
+        data-level="alto"/>
+      <!-- Nuevo León -->
+      <path class="state-path alto" id="st-nl"
+        d="M 415 80 L 450 78 L 465 92 L 460 115 L 448 130 L 432 138 L 415 135 L 400 125 L 398 108 Z"
+        onclick="selectState(this,'Nuevo León','79','Alto','−22%','54%')"
+        data-level="alto"/>
+      <!-- Tamaulipas -->
+      <path class="state-path alto" id="st-tam"
+        d="M 450 78 L 495 72 L 520 85 L 525 110 L 518 140 L 505 165 L 488 182 L 470 190 L 452 185 L 440 165 L 435 142 L 440 118 L 448 96 Z"
+        onclick="selectState(this,'Tamaulipas','72','Alto','−18%','48%')"
+        data-level="alto"/>
+      <!-- Sinaloa -->
+      <path class="state-path alto" id="st-sin"
+        d="M 175 185 L 205 195 L 220 215 L 225 240 L 218 262 L 205 278 L 190 282 L 175 275 L 162 260 L 158 238 L 160 212 Z"
+        onclick="selectState(this,'Sinaloa','68','Alto','−15%','42%')"
+        data-level="alto"/>
+      <!-- Durango -->
+      <path class="state-path medio" id="st-dur"
+        d="M 220 140 L 278 148 L 300 162 L 308 185 L 300 205 L 285 218 L 265 225 L 245 220 L 228 208 L 218 190 L 218 165 Z"
+        onclick="selectState(this,'Durango','58','Medio','−12%','35%')"
+        data-level="medio"/>
+      <!-- Zacatecas -->
+      <path class="state-path medio" id="st-zac"
+        d="M 300 162 L 355 150 L 375 162 L 380 182 L 370 202 L 352 212 L 330 218 L 308 210 L 300 192 Z"
+        onclick="selectState(this,'Zacatecas','56','Medio','−10%','31%')"
+        data-level="medio"/>
+      <!-- San Luis Potosí -->
+      <path class="state-path medio" id="st-slp"
+        d="M 375 148 L 415 138 L 438 148 L 445 168 L 440 188 L 425 202 L 405 208 L 385 205 L 368 195 L 366 178 Z"
+        onclick="selectState(this,'San Luis Potosí','52','Medio','−8%','28%')"
+        data-level="medio"/>
+      <!-- Jalisco -->
+      <path class="state-path medio" id="st-jal"
+        d="M 260 225 L 308 218 L 330 230 L 335 252 L 325 272 L 308 282 L 288 285 L 268 278 L 252 265 L 248 245 Z"
+        onclick="selectState(this,'Jalisco','54','Medio','−14%','38%')"
+        data-level="medio"/>
+      <!-- Guanajuato -->
+      <path class="state-path medio" id="st-gto"
+        d="M 352 212 L 388 205 L 405 218 L 408 235 L 395 248 L 375 255 L 355 250 L 340 238 L 338 222 Z"
+        onclick="selectState(this,'Guanajuato','50','Medio','−8%','27%')"
+        data-level="medio"/>
+      <!-- Querétaro -->
+      <path class="state-path medio" id="st-qro"
+        d="M 405 208 L 430 205 L 442 218 L 438 235 L 424 245 L 408 242 L 398 230 Z"
+        onclick="selectState(this,'Querétaro','46','Medio','−6%','22%')"
+        data-level="medio"/>
+      <!-- Hidalgo -->
+      <path class="state-path bajo" id="st-hgo"
+        d="M 430 205 L 460 200 L 472 215 L 468 232 L 452 242 L 436 238 L 425 228 Z"
+        onclick="selectState(this,'Hidalgo','38','Bajo','−4%','15%')"
+        data-level="bajo"/>
+      <!-- Estado de México + CDMX -->
+      <path class="state-path bajo" id="st-mex"
+        d="M 395 248 L 430 242 L 448 255 L 445 275 L 430 285 L 410 288 L 392 280 L 385 265 Z"
+        onclick="selectState(this,'Estado de México / CDMX','42','Bajo','−5%','18%')"
+        data-level="bajo"/>
+      <!-- Michoacán -->
+      <path class="state-path medio" id="st-mic"
+        d="M 330 252 L 360 248 L 388 255 L 400 272 L 395 292 L 378 302 L 355 305 L 332 298 L 315 285 L 312 268 Z"
+        onclick="selectState(this,'Michoacán','48','Medio','−9%','28%')"
+        data-level="medio"/>
+      <!-- Guerrero -->
+      <path class="state-path alto" id="st-gro"
+        d="M 355 305 L 395 292 L 420 298 L 432 318 L 428 340 L 412 355 L 390 360 L 368 352 L 350 338 L 345 318 Z"
+        onclick="selectState(this,'Guerrero','76','Alto','−20%','58%')"
+        data-level="alto"/>
+      <!-- Oaxaca -->
+      <path class="state-path alto" id="st-oax"
+        d="M 430 298 L 475 285 L 508 290 L 525 308 L 520 335 L 505 352 L 480 360 L 455 358 L 432 345 L 425 325 Z"
+        onclick="selectState(this,'Oaxaca','72','Alto','−18%','52%')"
+        data-level="alto"/>
+      <!-- Chiapas -->
+      <path class="state-path alto" id="st-chis"
+        d="M 480 360 L 525 352 L 562 358 L 582 375 L 578 398 L 558 412 L 530 418 L 502 412 L 480 398 L 472 378 Z"
+        onclick="selectState(this,'Chiapas','64','Alto','−16%','44%')"
+        data-level="alto"/>
+      <!-- Veracruz -->
+      <path class="state-path bajo" id="st-ver"
+        d="M 460 200 L 495 195 L 522 208 L 528 232 L 520 260 L 508 285 L 492 305 L 472 315 L 450 310 L 440 290 L 442 265 L 448 238 Z"
+        onclick="selectState(this,'Veracruz','36','Bajo','−3%','12%')"
+        data-level="bajo"/>
+      <!-- Puebla -->
+      <path class="state-path bajo" id="st-pue"
+        d="M 448 242 L 475 235 L 498 245 L 502 265 L 490 282 L 468 288 L 448 278 L 440 262 Z"
+        onclick="selectState(this,'Puebla','38','Bajo','−5%','16%')"
+        data-level="bajo"/>
+      <!-- Tabasco -->
+      <path class="state-path bajo" id="st-tab"
+        d="M 525 310 L 560 302 L 580 315 L 580 335 L 565 348 L 545 352 L 525 342 L 515 328 Z"
+        onclick="selectState(this,'Tabasco','44','Medio','Inund. +67%','N/A')"
+        data-level="medio"/>
+      <!-- Campeche -->
+      <path class="state-path bajo" id="st-cam"
+        d="M 565 302 L 615 295 L 640 310 L 642 340 L 628 365 L 605 375 L 580 368 L 562 352 L 558 330 Z"
+        onclick="selectState(this,'Campeche','30','Bajo','−2%','8%')"
+        data-level="bajo"/>
+      <!-- Yucatán -->
+      <path class="state-path bajo" id="st-yuc"
+        d="M 615 295 L 678 285 L 705 298 L 708 322 L 690 338 L 665 345 L 638 342 L 618 328 Z"
+        onclick="selectState(this,'Yucatán','28','Bajo','−1%','5%')"
+        data-level="bajo"/>
+      <!-- Quintana Roo -->
+      <path class="state-path bajo" id="st-qroo"
+        d="M 680 285 L 718 278 L 740 295 L 742 328 L 730 358 L 708 370 L 688 362 L 668 342 L 665 318 Z"
+        onclick="selectState(this,'Quintana Roo','25','Bajo','−1%','3%')"
+        data-level="bajo"/>
+
+      <!-- State labels (key states) -->
+      <g font-family="'DM Sans',sans-serif" font-size="9" fill="rgba(255,255,255,0.7)" font-weight="600" pointer-events="none">
+        <text x="80" y="155">BC</text>
+        <text x="162" y="120">SON</text>
+        <text x="265" y="108">CHIH</text>
+        <text x="368" y="108">COAH</text>
+        <text x="422" y="112">NL</text>
+        <text x="472" y="130">TAM</text>
+        <text x="185" y="240">SIN</text>
+        <text x="255" y="252">JAL</text>
+        <text x="355" y="186">ZAC</text>
+        <text x="400" y="178">SLP</text>
+        <text x="360" y="235">GTO</text>
+        <text x="362" y="275">MIC</text>
+        <text x="382" y="330">GRO</text>
+        <text x="468" y="328">OAX</text>
+        <text x="505" y="390">CHIS</text>
+        <text x="475" y="258">VER</text>
+        <text x="540" y="328">TAB</text>
+        <text x="598" y="335">CAM</text>
+        <text x="655" y="315">YUC</text>
+        <text x="700" y="325">QR</text>
+      </g>
+
+      <!-- Ocean labels -->
+      <text x="30" y="300" font-family="'DM Sans',sans-serif" font-size="10" fill="#1D4030" font-style="italic" transform="rotate(-45,30,300)">Pacífico</text>
+      <text x="660" y="180" font-family="'DM Sans',sans-serif" font-size="10" fill="#1D4030" font-style="italic">Golfo de México</text>
+    </svg>
+
+    <!-- Tooltip -->
+    <div class="map-tooltip" id="mapTooltip">
+      <div class="tt-name" id="ttName">—</div>
+      <div class="tt-stat" id="ttStat">—</div>
+      <div class="tt-idx" id="ttIdx">—</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- SCREEN 3: IMPACTOS                                            -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="screen" id="s-impactos">
+  <div class="impact-grid">
+    <div class="impact-card" style="color:var(--verde)" onclick="showImpact(0)">
+      <div class="impact-icon" style="background:rgba(29,158,117,.15)">🌾</div>
+      <div class="impact-name" style="color:var(--verde)">Agricultura</div>
+      <div class="impact-number" style="color:var(--verde)">–23%</div>
+      <div class="impact-desc">Producción de maíz en zonas de sequía recurrente · 4.1M productores afectados</div>
+    </div>
+    <div class="impact-card" style="color:var(--azul)" onclick="showImpact(1)">
+      <div class="impact-icon" style="background:rgba(26,95,171,.15)">💧</div>
+      <div class="impact-name" style="color:var(--azul)">Agua</div>
+      <div class="impact-number" style="color:var(--azul)">32</div>
+      <div class="impact-desc">Ciudades medianas con más del 80% de capacidad de abastecimiento comprometida</div>
+    </div>
+    <div class="impact-card" style="color:var(--rojo)" onclick="showImpact(2)">
+      <div class="impact-icon" style="background:rgba(200,75,40,.15)">🏥</div>
+      <div class="impact-name" style="color:var(--rojo)">Salud</div>
+      <div class="impact-number" style="color:var(--rojo)">+340%</div>
+      <div class="impact-desc">Enfermedades por vector (dengue, chikungunya) · alargamiento de temporada cálida</div>
+    </div>
+    <div class="impact-card" style="color:var(--amber)" onclick="showImpact(3)">
+      <div class="impact-icon" style="background:rgba(212,134,10,.15)">🏃</div>
+      <div class="impact-name" style="color:var(--amber)">Migración</div>
+      <div class="impact-number" style="color:var(--amber)">2.3M</div>
+      <div class="impact-desc">Desplazados con componente climático identificable · 34% de migración interna</div>
+    </div>
+    <div class="impact-card" style="color:var(--rojo)" onclick="showImpact(4)">
+      <div class="impact-icon" style="background:rgba(200,75,40,.15)">🌡️</div>
+      <div class="impact-name" style="color:var(--rojo)">Calor urbano</div>
+      <div class="impact-number" style="color:var(--rojo)">+4–7°C</div>
+      <div class="impact-desc">Temperatura percibida en zonas densas vs. periferia · muertes por golpe de calor +180%</div>
+    </div>
+    <div class="impact-card" style="color:var(--gris-l)" onclick="showImpact(5)">
+      <div class="impact-icon" style="background:rgba(138,171,160,.1)">⚡</div>
+      <div class="impact-name" style="color:var(--gris-l)">Energía</div>
+      <div class="impact-number" style="color:var(--gris-l)">51%</div>
+      <div class="impact-desc">Capacidad real de hidroeléctricas por reducción de caudales · déficit energético creciente</div>
+    </div>
+  </div>
+
+  <div class="impact-detail">
+    <div class="detail-chart">
+      <div class="chart-title" id="detailChartTitle">Pérdidas agrícolas por año</div>
+      <div class="chart-source" id="detailChartSource">Fuente: CENAPRED / SAGARPA · Miles de MXN millones</div>
+      <canvas id="impactCanvas" style="width:100%;height:180px;display:block;margin-top:8px"></canvas>
+    </div>
+    <div class="detail-info">
+      <div class="detail-title" id="detailTitle" style="color:var(--verde)">Seguridad alimentaria</div>
+      <div class="detail-body" id="detailBody">
+        La producción de maíz cayó un 23% en zonas de sequía recurrente. Sinaloa y Sonora reportan las pérdidas más altas en la última década, afectando a 4.1 millones de pequeños productores. El costo económico promedio supera los $52,000 millones MXN anuales entre 2018 y 2023.
+      </div>
+      <div style="margin-top:auto">
+        <div class="filter-label" style="margin-bottom:6px">Fuentes</div>
+        <div style="font-size:11px;color:var(--gris-m);line-height:1.6">
+          CENAPRED · SAGARPA · FAO · CEPAL
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- SCREEN 4: SIMULADOR                                           -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="screen" id="s-simulador">
+  <div class="sim-controls">
+    <div class="sim-title">Simulador de<br>escenarios <em style="color:var(--verde);font-style:italic">2050</em></div>
+    <div class="sim-desc">
+      Ajusta los parámetros de política pública y observa cómo cambian las proyecciones climáticas para México en tiempo real.
+    </div>
+
+    <div class="sim-group">
+      <div class="sim-group-label">Parámetros de política</div>
+
+      <div class="slider-row">
+        <div class="slider-header">
+          <span class="slider-name">Reducción de emisiones</span>
+          <span class="slider-val" id="vEmis">30%</span>
+        </div>
+        <input type="range" min="0" max="100" value="30" id="sEmis" oninput="updateSim()">
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-header">
+          <span class="slider-name">Inversión en adaptación</span>
+          <span class="slider-val" id="vInvest">20%</span>
+        </div>
+        <input type="range" min="0" max="100" value="20" id="sInvest" oninput="updateSim()">
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-header">
+          <span class="slider-name">Adopción tecnológica</span>
+          <span class="slider-val" id="vTech">25%</span>
+        </div>
+        <input type="range" min="0" max="100" value="25" id="sTech" oninput="updateSim()">
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-header">
+          <span class="slider-name">Reforestación</span>
+          <span class="slider-val" id="vForest">15%</span>
+        </div>
+        <input type="range" min="0" max="100" value="15" id="sForest" oninput="updateSim()">
+      </div>
+    </div>
+
+    <div class="sim-outputs">
+      <div class="sim-output-title">Proyección 2050 según parámetros</div>
+      <div class="output-grid">
+        <div class="output-item">
+          <div class="output-label">Temp. proyectada</div>
+          <div class="output-value danger" id="oTemp">+3.1°C</div>
+        </div>
+        <div class="output-item">
+          <div class="output-label">Desplazados est.</div>
+          <div class="output-value danger" id="oDisp">8.4M</div>
+        </div>
+        <div class="output-item">
+          <div class="output-label">Pérd. agrícola</div>
+          <div class="output-value danger" id="oAgro">−38%</div>
+        </div>
+        <div class="output-item">
+          <div class="output-label">Municipios sequía</div>
+          <div class="output-value warn" id="oMunic">1,240</div>
+        </div>
+      </div>
+      <div class="scenario-tag" id="scenTag" style="background:rgba(200,75,40,.15);color:var(--rojo)">
+        Escenario: trayectoria actual sin cambios
+      </div>
+    </div>
+  </div>
+
+  <div class="sim-chart">
+    <div class="chart-title">Proyección de temperatura media anual · México 2024–2050</div>
+    <div class="chart-source">Basado en escenarios SSP del IPCC AR6, adaptados al contexto nacional por el INECC · Línea en tiempo real según parámetros</div>
+    <canvas id="simCanvas" style="flex:1;width:100%;display:block"></canvas>
+    <div style="display:flex;gap:20px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--gris-l)">
+        <div style="width:24px;height:2px;background:var(--rojo)"></div>Sin acción (SSP5-8.5)
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--gris-l)">
+        <div style="width:24px;height:2px;background:var(--amber)"></div>Acción moderada (SSP2-4.5)
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--verde)">
+        <div style="width:24px;height:2px;background:var(--verde)"></div>Acción ambiciosa (SSP1-2.6)
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--azul)">
+        <div style="width:24px;height:3px;background:var(--azul)"></div>Tu escenario actual
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- SCREEN 5: CRONOLOGÍA                                          -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="screen" id="s-cronologia">
+  <div class="timeline-header">
+    <div class="tl-title">Cronología de eventos <em>extremos</em></div>
+    <div style="font-size:12px;color:var(--gris-l)">2002 – 2024 · Haz clic en cada evento para más detalle</div>
+  </div>
+
+  <div class="timeline-scroll">
+    <div class="timeline-track" id="tlTrack"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- JAVASCRIPT                                                    -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<script>
+// ── NAV ──────────────────────────────────────────────────────────
+function showScreen(id, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('s-'+id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'panorama') { setTimeout(initPanorama, 50); }
+  if (id === 'simulador') { setTimeout(initSim, 50); }
+  if (id === 'impactos')  { setTimeout(() => { initImpactChart(0); }, 50); }
+  if (id === 'cronologia') buildTimeline();
+}
+
+// ── COLOURS ──────────────────────────────────────────────────────
+const C = {
+  verde:  '#1D9E75',
+  rojo:   '#C84B28',
+  amber:  '#D4860A',
+  azul:   '#1A5FAB',
+  texto:  '#E8F0EC',
+  grisL:  '#8AABA0',
+  grisD:  '#1A3028',
+  fondo:  '#091610',
+  carbon2:'#122018',
+};
+
+// ── CANVAS UTILS ─────────────────────────────────────────────────
+function resizeCanvas(canvas) {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width  = rect.width  * window.devicePixelRatio;
+  canvas.height = rect.height * window.devicePixelRatio;
+  canvas.style.width  = rect.width  + 'px';
+  canvas.style.height = rect.height + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+  return { ctx, w: rect.width, h: rect.height };
+}
+
+// ── PANORAMA CHARTS ──────────────────────────────────────────────
+function initPanorama() {
+  drawTempChart();
+  drawMultiChart();
+  setTimeout(() => {
+    document.getElementById('d1').style.width = '30%';
+    document.getElementById('d2').style.width = '57%';
+    document.getElementById('d3').style.width = '87%';
+  }, 100);
+}
+
+function drawTempChart() {
+  const canvas = document.getElementById('tempCanvas');
+  const { ctx, w, h } = resizeCanvas(canvas);
+  const padL=48, padR=16, padT=20, padB=32;
+  const cw = w-padL-padR, ch = h-padT-padB;
+
+  const years = Array.from({length:25},(_,i)=>2000+i);
+  const vals  = [0.42,0.51,0.58,0.61,0.69,0.74,0.78,0.82,0.88,0.94,
+                 1.01,1.05,1.10,1.15,1.22,1.28,1.33,1.38,1.44,1.50,
+                 1.57,1.62,1.68,1.74,1.80];
+  const maxV = 2.0;
+
+  // Grid
+  ctx.strokeStyle = C.grisD; ctx.lineWidth = 0.5;
+  [0,0.5,1.0,1.5,2.0].forEach(v => {
+    const y = padT + (1-v/maxV)*ch;
+    ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(padL+cw,y); ctx.stroke();
+    ctx.fillStyle = C.grisL; ctx.font = '10px DM Sans, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('+'+v.toFixed(1)+'°C', padL-5, y+4);
+  });
+
+  // Fill
+  const pts = vals.map((v,i)=>({ x:padL+i/24*cw, y:padT+(1-v/maxV)*ch }));
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, padT+ch);
+  pts.forEach(p => ctx.lineTo(p.x,p.y));
+  ctx.lineTo(pts[pts.length-1].x, padT+ch);
+  ctx.closePath();
+  const grad = ctx.createLinearGradient(0,padT,0,padT+ch);
+  grad.addColorStop(0,'rgba(200,75,40,0.5)');
+  grad.addColorStop(1,'rgba(200,75,40,0.02)');
+  ctx.fillStyle = grad; ctx.fill();
+
+  // Line
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x,pts[0].y);
+  pts.forEach(p=>ctx.lineTo(p.x,p.y));
+  ctx.strokeStyle = C.rojo; ctx.lineWidth = 2.5;
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
+
+  // Key dots
+  [0,10,20,22,24].forEach(i=>{
+    ctx.beginPath(); ctx.arc(pts[i].x,pts[i].y,5,0,Math.PI*2);
+    ctx.fillStyle = C.rojo; ctx.fill();
+    ctx.beginPath(); ctx.arc(pts[i].x,pts[i].y,2.5,0,Math.PI*2);
+    ctx.fillStyle = C.fondo; ctx.fill();
+  });
+
+  // X labels
+  ctx.fillStyle = C.grisL; ctx.font = '10px DM Sans, sans-serif'; ctx.textAlign = 'center';
+  [0,4,8,12,16,20,24].forEach(i=>{
+    ctx.fillText(years[i], pts[i].x, padT+ch+18);
+  });
+
+  // End label
+  ctx.fillStyle = C.rojo; ctx.font = 'bold 12px DM Sans, sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('+1.80°C', pts[24].x+6, pts[24].y+4);
+}
+
+function drawMultiChart() {
+  const canvas = document.getElementById('multiCanvas');
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width  = rect.width  * devicePixelRatio;
+  canvas.height = 130 * devicePixelRatio;
+  canvas.style.width = rect.width+'px'; canvas.style.height = '130px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(devicePixelRatio, devicePixelRatio);
+  const w=rect.width, h=130, padL=28, padR=8, padT=10, padB=20;
+  const cw=w-padL-padR, ch=h-padT-padB;
+
+  const sequia=[20,24,28,38,42,48,35,40,50,58,62,60,65,68,72,75,70,78,82];
+  const agro=  [18,21,26,35,38,45,32,38,47,55,58,56,61,64,68,72,66,74,77];
+  const migra= [10,13,15,22,26,30,22,28,35,42,46,44,50,53,58,63,57,66,70];
+  const n=sequia.length;
+
+  const series=[{d:sequia,c:C.rojo},{d:agro,c:C.amber},{d:migra,c:C.azul}];
+
+  ctx.strokeStyle=C.grisD; ctx.lineWidth=0.4;
+  [0,50,100].forEach(v=>{
+    const y=padT+(1-v/100)*ch;
+    ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(padL+cw,y); ctx.stroke();
+    ctx.fillStyle=C.grisL; ctx.font='9px DM Sans,sans-serif'; ctx.textAlign='right';
+    ctx.fillText(v,padL-3,y+3);
+  });
+
+  series.forEach(({d,c})=>{
+    const pts=d.map((v,i)=>({x:padL+i/(n-1)*cw, y:padT+(1-v/100)*ch}));
+    ctx.beginPath(); ctx.moveTo(pts[0].x,padT+ch);
+    pts.forEach(p=>ctx.lineTo(p.x,p.y));
+    ctx.lineTo(pts[n-1].x,padT+ch); ctx.closePath();
+    const g=ctx.createLinearGradient(0,padT,0,padT+ch);
+    const hex=c; g.addColorStop(0,hex+'28'); g.addColorStop(1,hex+'04');
+    ctx.fillStyle=g; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(pts[0].x,pts[0].y);
+    pts.forEach(p=>ctx.lineTo(p.x,p.y));
+    ctx.strokeStyle=c; ctx.lineWidth=1.8; ctx.lineJoin='round'; ctx.stroke();
+  });
+}
+
+// ── MAP ──────────────────────────────────────────────────────────
+function selectState(el, name, idx, level, water, drought) {
+  const panel = document.getElementById('statePanel');
+  panel.classList.add('visible');
+  document.getElementById('stateName').textContent = name;
+  document.getElementById('stateIdx').textContent = idx;
+  document.getElementById('stateIdx').style.color =
+    level==='Crítico'?C.rojo:level==='Alto'?C.amber:C.verde;
+  document.getElementById('stateLevel').textContent = level;
+  document.getElementById('stateWater').textContent = water;
+  document.getElementById('stateDrought').textContent = drought;
+}
+
+function filterMap(level, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.state-path').forEach(p=>{
+    if (level==='all') { p.classList.remove('dimmed'); }
+    else { p.classList.toggle('dimmed', p.dataset.level !== level); }
+  });
+}
+
+// ── IMPACTS ──────────────────────────────────────────────────────
+const impactData = [
+  {
+    title:'Seguridad alimentaria',
+    body:'La producción de maíz cayó un 23% en zonas de sequía recurrente. Sinaloa y Sonora reportan las pérdidas más altas en la última década, afectando a 4.1 millones de pequeños productores.',
+    chartTitle:'Pérdidas agrícolas por año (miles de MXN millones)',
+    chartSource:'Fuente: CENAPRED / SAGARPA',
+    labels:['2015','2016','2017','2018','2019','2020','2021','2022','2023'],
+    values:[28,31,38,44,47,65,51,58,72],
+    colors:['#1D9E75','#1D9E75','#D4860A','#D4860A','#D4860A','#C84B28','#D4860A','#C84B28','#C84B28'],
+    color:C.verde,
+  },
+  {
+    title:'Estrés hídrico urbano',
+    body:'32 ciudades medianas operan con más del 80% de su capacidad de abastecimiento comprometida. En 2022, Monterrey vivió la primera crisis hídrica urbana documentada en México moderno.',
+    chartTitle:'Ciudades con estrés hídrico severo',
+    chartSource:'Fuente: CONAGUA',
+    labels:['2010','2012','2014','2016','2018','2020','2022','2024'],
+    values:[8,11,14,17,20,25,29,32],
+    colors:Array(8).fill(C.azul),
+    color:C.azul,
+  },
+  {
+    title:'Salud pública',
+    body:'Las enfermedades transmitidas por vector (dengue, chikungunya) aumentaron 340% entre 2010 y 2023, vinculadas al alargamiento de la temporada cálida en zonas tropicales.',
+    chartTitle:'Índice de incidencia de enfermedades por vector',
+    chartSource:'Fuente: Secretaría de Salud / OPS',
+    labels:['2010','2012','2014','2016','2018','2020','2022','2023'],
+    values:[100,145,180,240,290,350,390,440],
+    colors:Array(8).fill(C.rojo),
+    color:C.rojo,
+  },
+  {
+    title:'Migración forzada',
+    body:'El 34% de la migración interna tiene un componente climático identificable. Los flujos van del norte árido y el sureste inundable hacia el Bajío y la ZMCM.',
+    chartTitle:'Desplazados climáticos acumulados (miles)',
+    chartSource:'Fuente: IDMC / CNDH',
+    labels:['2010','2012','2014','2016','2018','2020','2022','2023'],
+    values:[180,340,580,820,1100,1520,2000,2300],
+    colors:Array(8).fill(C.amber),
+    color:C.amber,
+  },
+  {
+    title:'Islas de calor urbano',
+    body:'En CDMX, Guadalajara y Monterrey, la temperatura percibida en zonas densas es 4–7°C mayor que en periferias. Las muertes por golpe de calor subieron 180% en dos décadas.',
+    chartTitle:'Diferencial de temperatura urbano-rural (°C)',
+    chartSource:'Fuente: IMSS / SMN',
+    labels:['2000','2004','2008','2012','2016','2020','2024'],
+    values:[2.8,3.1,3.4,3.8,4.2,4.8,5.5],
+    colors:Array(7).fill(C.rojo),
+    color:C.rojo,
+  },
+  {
+    title:'Infraestructura energética',
+    body:'Las hidroeléctricas operan al 51% de su capacidad histórica por reducción de caudales. El sistema eléctrico nacional enfrenta un déficit creciente de generación limpia.',
+    chartTitle:'Capacidad operativa de hidroeléctricas (%)',
+    chartSource:'Fuente: CFE / SENER',
+    labels:['2000','2004','2008','2012','2016','2020','2024'],
+    values:[92,88,84,78,72,64,51],
+    colors:Array(7).fill(C.grisL),
+    color:C.grisL,
+  },
+];
+
+let currentImpact = 0;
+
+function showImpact(idx) {
+  currentImpact = idx;
+  const d = impactData[idx];
+  document.getElementById('detailTitle').textContent = d.title;
+  document.getElementById('detailTitle').style.color = d.color;
+  document.getElementById('detailBody').textContent = d.body;
+  document.getElementById('detailChartTitle').textContent = d.chartTitle;
+  document.getElementById('detailChartSource').textContent = d.chartSource;
+  initImpactChart(idx);
+}
+
+function initImpactChart(idx) {
+  const d = impactData[idx];
+  const canvas = document.getElementById('impactCanvas');
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width  = rect.width * devicePixelRatio;
+  canvas.height = 180 * devicePixelRatio;
+  canvas.style.width = rect.width+'px'; canvas.style.height = '180px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(devicePixelRatio, devicePixelRatio);
+  const w=rect.width, h=180, padL=44, padR=12, padT=16, padB=28;
+  const cw=w-padL-padR, ch=h-padT-padB;
+  const n=d.values.length; const maxV=Math.max(...d.values)*1.1;
+
+  ctx.clearRect(0,0,w,h);
+
+  // Grid
+  ctx.strokeStyle=C.grisD; ctx.lineWidth=0.4;
+  [0,.25,.5,.75,1].forEach(r=>{
+    const y=padT+ch*(1-r);
+    ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(padL+cw,y); ctx.stroke();
+    ctx.fillStyle=C.grisL; ctx.font='9px DM Sans,sans-serif'; ctx.textAlign='right';
+    ctx.fillText(Math.round(maxV*r),padL-4,y+3);
+  });
+
+  const bw=(cw-n*4)/(n+1);
+  d.values.forEach((v,i)=>{
+    const x=padL+4+(i*(bw+4)); const bh=(v/maxV)*ch; const y=padT+ch-bh;
+    // Shadow
+    ctx.fillStyle='rgba(0,0,0,0.2)'; ctx.roundRect(x+2,y+2,bw,bh,3); ctx.fill();
+    // Bar
+    ctx.fillStyle=d.colors[i]; ctx.roundRect(x,y,bw,bh,3); ctx.fill();
+    // Value
+    ctx.fillStyle=C.texto; ctx.font=`bold ${bw>30?10:8}px DM Sans,sans-serif`; ctx.textAlign='center';
+    ctx.fillText(v,x+bw/2,y-4);
+    // Label
+    ctx.fillStyle=C.grisL; ctx.font='9px DM Sans,sans-serif';
+    ctx.fillText(d.labels[i],x+bw/2,padT+ch+16);
+  });
+}
+
+// ── SIMULATOR ────────────────────────────────────────────────────
+let simCtx, simW, simH;
+
+function initSim() {
+  const canvas = document.getElementById('simCanvas');
+  const rect = canvas.parentElement.getBoundingClientRect();
+  simW = rect.width; simH = rect.height;
+  canvas.width = simW * devicePixelRatio;
+  canvas.height = simH * devicePixelRatio;
+  canvas.style.width = simW+'px'; canvas.style.height = simH+'px';
+  simCtx = canvas.getContext('2d');
+  simCtx.scale(devicePixelRatio, devicePixelRatio);
+  drawSimChart();
+}
+
+function updateSim() {
+  const e = +document.getElementById('sEmis').value;
+  const i = +document.getElementById('sInvest').value;
+  const t = +document.getElementById('sTech').value;
+  const f = +document.getElementById('sForest').value;
+  document.getElementById('vEmis').textContent   = e+'%';
+  document.getElementById('vInvest').textContent = i+'%';
+  document.getElementById('vTech').textContent   = t+'%';
+  document.getElementById('vForest').textContent = f+'%';
+
+  const score = (e+i+t+f)/4;
+
+  let temp, disp, agro, munic, label, tagBg, tagColor;
+  if (score < 20)      { temp='+3.2°C'; disp='9.1M'; agro='−41%'; munic='1,380'; label='Sin acción — trayectoria actual'; tagBg='rgba(200,75,40,.15)'; tagColor=C.rojo; }
+  else if (score < 35) { temp='+3.0°C'; disp='8.0M'; agro='−37%'; munic='1,200'; label='Esfuerzo mínimo — cambios marginales'; tagBg='rgba(200,75,40,.12)'; tagColor=C.rojo; }
+  else if (score < 50) { temp='+2.6°C'; disp='5.8M'; agro='−28%'; munic='950';  label='Acción moderada — Acuerdo de París básico'; tagBg='rgba(212,134,10,.15)'; tagColor=C.amber; }
+  else if (score < 65) { temp='+2.2°C'; disp='3.5M'; agro='−18%'; munic='720';  label='Acción decidida — objetivo 2°C'; tagBg='rgba(212,134,10,.12)'; tagColor=C.amber; }
+  else if (score < 80) { temp='+1.9°C'; disp='1.8M'; agro='−10%'; munic='520';  label='Transformación acelerada — objetivo 1.5°C'; tagBg='rgba(29,158,117,.12)'; tagColor=C.verde; }
+  else                  { temp='+1.7°C'; disp='0.9M'; agro='−4%';  munic='380';  label='Escenario óptimo — acción transformadora'; tagBg='rgba(29,158,117,.18)'; tagColor=C.verde; }
+
+  document.getElementById('oTemp').textContent  = temp;
+  document.getElementById('oDisp').textContent  = disp;
+  document.getElementById('oAgro').textContent  = agro;
+  document.getElementById('oMunic').textContent = munic;
+
+  const cls = score<35?'danger':score<60?'warn':'ok';
+  ['oTemp','oDisp','oAgro','oMunic'].forEach(id=>{
+    const el=document.getElementById(id);
+    el.className='output-value '+cls;
+  });
+
+  const tag = document.getElementById('scenTag');
+  tag.textContent = label;
+  tag.style.background = tagBg;
+  tag.style.color = tagColor;
+
+  drawSimChart(score);
+}
+
+function drawSimChart(score=25) {
+  if (!simCtx) return;
+  const ctx=simCtx, w=simW, h=simH;
+  const padL=52, padR=20, padT=20, padB=40;
+  const cw=w-padL-padR, ch=h-padT-padB;
+
+  ctx.clearRect(0,0,w,h);
+
+  const yrs=[2024,2026,2028,2030,2035,2040,2045,2050]; const n=yrs.length;
+  const sNoAct=[1.80,1.90,2.05,2.20,2.55,2.90,3.20,3.50];
+  const sMod  =[1.80,1.86,1.92,1.98,2.15,2.32,2.45,2.60];
+  const sAmb  =[1.80,1.82,1.83,1.84,1.85,1.86,1.87,1.90];
+  const minV=1.5, maxV=3.8;
+
+  // Grid
+  [1.5,2.0,2.5,3.0,3.5].forEach(v=>{
+    const y=padT+(1-(v-minV)/(maxV-minV))*ch;
+    ctx.strokeStyle='#1A3028'; ctx.lineWidth=0.5;
+    ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(padL+cw,y); ctx.stroke();
+    ctx.fillStyle=C.grisL; ctx.font='11px DM Sans,sans-serif'; ctx.textAlign='right';
+    ctx.fillText('+'+v.toFixed(1)+'°C', padL-6, y+4);
+  });
+
+  // X axis
+  const xPos = yrs.map((_,i)=>padL+i/(n-1)*cw);
+  ctx.fillStyle=C.grisL; ctx.font='11px DM Sans,sans-serif'; ctx.textAlign='center';
+  yrs.forEach((yr,i)=>ctx.fillText(yr, xPos[i], padT+ch+20));
+
+  // Draw reference scenarios
+  function drawLine(vals, color, lw=2, dash=[]) {
+    ctx.setLineDash(dash);
+    const pts=vals.map((v,i)=>({x:xPos[i], y:padT+(1-(v-minV)/(maxV-minV))*ch}));
+    // fill
+    ctx.beginPath(); ctx.moveTo(pts[0].x,padT+ch);
+    pts.forEach(p=>ctx.lineTo(p.x,p.y));
+    ctx.lineTo(pts[n-1].x,padT+ch); ctx.closePath();
+    const g=ctx.createLinearGradient(0,padT,0,padT+ch);
+    g.addColorStop(0,color+'18'); g.addColorStop(1,color+'04');
+    ctx.fillStyle=g; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(pts[0].x,pts[0].y);
+    pts.forEach(p=>ctx.lineTo(p.x,p.y));
+    ctx.strokeStyle=color; ctx.lineWidth=lw; ctx.lineJoin='round'; ctx.stroke();
+    ctx.setLineDash([]);
+    return pts;
+  }
+
+  drawLine(sNoAct, C.rojo, 1.5, [6,4]);
+  drawLine(sMod, C.amber, 1.5, [4,3]);
+  drawLine(sAmb, C.verde, 1.5, [3,2]);
+
+  // User's scenario line (interpolated from score)
+  const userVals = sNoAct.map((v,i)=>{
+    const t = Math.min(score/100, 1);
+    const ref = v*(1-t) + sAmb[i]*t;
+    return ref;
+  });
+  const userPts = drawLine(userVals, C.azul, 3);
+
+  // End dot
+  const last = userPts[n-1];
+  ctx.beginPath(); ctx.arc(last.x, last.y, 6, 0, Math.PI*2);
+  ctx.fillStyle=C.azul; ctx.fill();
+  ctx.beginPath(); ctx.arc(last.x, last.y, 3, 0, Math.PI*2);
+  ctx.fillStyle=C.fondo; ctx.fill();
+  ctx.fillStyle=C.azul; ctx.font='bold 12px DM Sans,sans-serif'; ctx.textAlign='left';
+  ctx.fillText('+'+userVals[n-1].toFixed(2)+'°C', last.x+10, last.y+4);
+}
+
+// ── TIMELINE ─────────────────────────────────────────────────────
+const tlEvents = [
+  {yr:2002, title:'Gran Sequía del Norte', body:'Chihuahua, Coahuila y Sonora reportan la sequía más severa en 70 años. Afecta a más de 2 millones de cabezas de ganado. Primera emergencia agrícola declarada del siglo.', stat:'$18,000 M MXN pérdidas', level:'alto'},
+  {yr:2007, title:'Inundaciones históricas en Tabasco', body:'El 80% del estado bajo el agua. 1.5 millones de personas afectadas. Primera emergencia climática declarada en México bajo ese nombre. El costo superó el presupuesto estatal completo.', stat:'1.5M afectados · Daños: $35B MXN', level:'critico'},
+  {yr:2011, title:'Sequía excepcional nacional', body:'El Monitor de Sequía de México registra condiciones excepcionales en el 37% del territorio nacional. El nivel más alto en ese momento desde que existen registros sistematizados.', stat:'37% territorio en nivel excepcional', level:'alto'},
+  {yr:2017, title:'Ciclones y sismos simultáneos', body:'Harvey, Katia e Irma afectan costas mexicanas el mismo septiembre. El sismo 19S agrava la vulnerabilidad urbana ante el calor. El norte y el sureste viven crisis opuestas al mismo tiempo.', stat:'$50B MXN daños acumulados', level:'critico'},
+  {yr:2020, title:'Sequía megaextensa — récord del siglo', body:'La sequía más extensa registrada en el siglo XXI en México: 85% del territorio en algún nivel de sequía. Colapso de presas en el norte. Pérdidas agrícolas récord de $65,000 millones MXN.', stat:'85% territorio · $65B MXN pérdidas', level:'critico'},
+  {yr:2022, title:'Crisis hídrica de Monterrey', body:'La Zona Metropolitana de Monterrey (5.3 millones de habitantes) sin agua potable por semanas. Primera crisis hídrica urbana documentada en México moderno. Detonador de alarma nacional sobre el estrés hídrico.', stat:'5.3M hab. sin agua · Presa La Boca: 1%', level:'critico'},
+  {yr:2023, title:'Año más cálido en 140 años de registros', body:'México registra el año más cálido desde que existen registros meteorológicos sistematizados (1884). 47 ciudades superan los 45°C por primera vez en su historia. Anomalía de +1.80°C sobre la línea base.', stat:'Récord histórico · 47 ciudades con 45°C+', level:'critico'},
+  {yr:2024, title:'Plan Nacional de Adaptación Climática', body:'SEMARNAT lanza el primer plan integrado de adaptación climática. Presupuesto asignado: $12,000 MXN millones para 2024–2030. Organizaciones civiles señalan que el presupuesto es insuficiente dada la magnitud del problema.', stat:'$12B MXN · Críticas por insuficiencia', level:'medio'},
+];
+
+function buildTimeline() {
+  const track = document.getElementById('tlTrack');
+  if (track.children.length > 0) return;
+  const levelColor={critico:C.rojo,alto:C.amber,medio:C.verde};
+
+  tlEvents.forEach((ev,i)=>{
+    const col = levelColor[ev.level]||C.grisL;
+
+    // Year cell
+    const yr = document.createElement('div');
+    yr.className = 'tl-year';
+    yr.style.color = col;
+    yr.textContent = ev.yr;
+
+    // Line col
+    const lc = document.createElement('div');
+    lc.className = 'tl-line-col';
+    const dot = document.createElement('div');
+    dot.className = 'tl-dot';
+    dot.style.background = col;
+    dot.style.boxShadow = `0 0 8px ${col}60`;
+    const conn = document.createElement('div');
+    conn.className = 'tl-connector';
+    lc.appendChild(dot);
+    if (i < tlEvents.length-1) lc.appendChild(conn);
+
+    // Card
+    const card = document.createElement('div');
+    card.className = 'tl-card';
+    card.innerHTML = `
+      <div class="tl-card-title">${ev.title}</div>
+      <div class="tl-card-body">${ev.body}</div>
+      <span class="tl-card-stat" style="background:${col}20;color:${col}">${ev.stat}</span>
+    `;
+    card.style.borderColor = col+'40';
+
+    track.appendChild(yr);
+    track.appendChild(lc);
+    track.appendChild(card);
+  });
+}
+
+// ── INIT ─────────────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  setTimeout(initPanorama, 100);
+});
+</script>
+</body>
+</html>
